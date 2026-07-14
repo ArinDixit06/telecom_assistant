@@ -1,4 +1,37 @@
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+
+function SnapshotBadge({ text, bg, fg }) {
+  const [shouldAnimate, setShouldAnimate] = useState(false);
+  const prevTextRef = useRef(text);
+
+  useEffect(() => {
+    if (text && text !== prevTextRef.current) {
+      setShouldAnimate(true);
+      const timer = setTimeout(() => setShouldAnimate(false), 600);
+      prevTextRef.current = text;
+      return () => clearTimeout(timer);
+    }
+  }, [text]);
+
+  return (
+    <span 
+      className={shouldAnimate ? 'animate-flash' : ''}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '4px 10px',
+        borderRadius: '100px',
+        fontSize: '12px',
+        fontWeight: 500,
+        backgroundColor: bg,
+        color: fg,
+        transition: 'all 0.3s ease'
+      }}
+    >
+      {text}
+    </span>
+  );
+}
 
 export default function ReasoningTrail({ steps, accountStatus }) {
   
@@ -262,21 +295,45 @@ export default function ReasoningTrail({ steps, accountStatus }) {
                       >
                         View details
                       </summary>
-                      <pre 
-                        style={{
-                          marginTop: '6px',
-                          padding: '8px',
-                          backgroundColor: 'var(--surface-sunken)',
-                          border: '0.5px solid var(--border)',
-                          borderRadius: 'var(--radius-sm)',
-                          fontSize: '12px',
-                          fontFamily: 'monospace',
-                          overflowX: 'auto',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
-                        {JSON.stringify({ input: step.input, output: step.output }, null, 2)}
-                      </pre>
+                      <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {step.tool === 'raiseTicket' && (
+                          <div style={{
+                            padding: '8px',
+                            backgroundColor: '#0f172a',
+                            borderLeft: '3px solid var(--success-text)',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontFamily: 'monospace',
+                            color: '#cbd5e1',
+                            overflowX: 'auto'
+                          }}>
+                            <span style={{ color: 'var(--success-text)' }}>-- Postgres Transaction Log:</span>
+                            <pre style={{ margin: '4px 0 0 0', color: '#94a3b8' }}>
+{`INSERT INTO tickets (customer_id, issue, status, created_at)
+VALUES (${step.input.customerId}, '${step.input.issue}', 'open', NOW())
+RETURNING id, customer_id, issue, status, created_at;
+
+-- Result:
+1 row inserted [Ticket ID: ${step.output.ticketId || '?'}, Status: 'open']`}
+                            </pre>
+                          </div>
+                        )}
+                        <pre 
+                          style={{
+                            margin: 0,
+                            padding: '8px',
+                            backgroundColor: 'var(--surface-sunken)',
+                            border: '0.5px solid var(--border)',
+                            borderRadius: 'var(--radius-sm)',
+                            fontSize: '12px',
+                            fontFamily: 'monospace',
+                            overflowX: 'auto',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          {JSON.stringify({ input: step.input, output: step.output }, null, 2)}
+                        </pre>
+                      </div>
                     </details>
                   )}
                 </div>
@@ -308,69 +365,17 @@ export default function ReasoningTrail({ steps, accountStatus }) {
           Account snapshot
         </span>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {statusBadge ? (
-            <span 
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '4px 10px',
-                borderRadius: '100px',
-                fontSize: '12px',
-                fontWeight: 500,
-                backgroundColor: statusBadge.bg,
-                color: statusBadge.fg
-              }}
-            >
-              {statusBadge.text}
-            </span>
-          ) : (
-            <span 
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '4px 10px',
-                borderRadius: '100px',
-                fontSize: '12px',
-                fontWeight: 400,
-                backgroundColor: 'var(--border)',
-                color: 'var(--text-muted)'
-              }}
-            >
-              No status loaded
-            </span>
-          )}
+          <SnapshotBadge 
+            text={statusBadge ? statusBadge.text : 'no status loaded'} 
+            bg={statusBadge ? statusBadge.bg : 'var(--border)'} 
+            fg={statusBadge ? statusBadge.fg : 'var(--text-muted)'} 
+          />
 
-          {billingBadge ? (
-            <span 
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '4px 10px',
-                borderRadius: '100px',
-                fontSize: '12px',
-                fontWeight: 500,
-                backgroundColor: billingBadge.bg,
-                color: billingBadge.fg
-              }}
-            >
-              {billingBadge.text}
-            </span>
-          ) : (
-            <span 
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '4px 10px',
-                borderRadius: '100px',
-                fontSize: '12px',
-                fontWeight: 400,
-                backgroundColor: 'var(--border)',
-                color: 'var(--text-muted)'
-              }}
-            >
-              No billing loaded
-            </span>
-          )}
+          <SnapshotBadge 
+            text={billingBadge ? billingBadge.text : 'no billing loaded'} 
+            bg={billingBadge ? billingBadge.bg : 'var(--border)'} 
+            fg={billingBadge ? billingBadge.fg : 'var(--text-muted)'} 
+          />
         </div>
       </div>
     </div>
