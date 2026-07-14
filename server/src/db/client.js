@@ -6,8 +6,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load env from project root (.env is three levels up from server/src/db/client.js)
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+// Load env from server directory (.env is two levels up from server/src/db/client.js)
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const { Pool } = pg;
 

@@ -1,0 +1,26 @@
+name: Keep backend alive
+
+on:
+  schedule:
+    # Run every 10 minutes to prevent Render free-tier spin down (15 mins inactivity limit)
+    - cron: '*/10 * * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  ping-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send keep-alive ping
+        run: |
+          URL="${{ secrets.BACKEND_HEALTH_URL }}"
+          if [ -z "$URL" ]; then
+            URL="https://telecom-assistant.onrender.com/api/health"
+          fi
+          echo "Pinging: $URL"
+          response=$(curl -s -o /dev/null -w "%{http_code}" "$URL")
+          echo "Response code: $response"
+          if [ "$response" -ne 200 ]; then
+            echo "Warning: backend responded with status $response"
+          else
+            echo "Success: backend is awake and healthy"
+          fi
