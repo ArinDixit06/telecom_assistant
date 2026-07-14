@@ -1,0 +1,29 @@
+:root {
+  /* surfaces */
+  --surface-page: #F7F8FA;
+  --surface-card: #FFFFFF;
+  --surface-sunken: #F1F3F6;   /* assistant bubbles, trail step background */
+
+  /* borders */
+  --border: #E4E7EC;
+  --border-strong: #D0D5DD;
+
+  /* text */
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+
+  /* accent — deeper, more saturated than default SaaS blue */
+  --accent: #1D4ED8;
+  --accent-bg: #EFF4FE;
+  --accent-text: #1D4ED8;
+
+  /* semantic roles — each gets a bg tint + matching dark text, never plain text on a colored dot */
+  --success-bg: #EAF6EC; --success-text: #15803D;
+  --warning-bg: #FEF6E7; --warning-text: #B45309;
+  --danger-bg:  #FDECEC; --danger-text: #B91C1C;
+  --pro-bg:     #F1EEFB; --pro-text: #6D28D9; /* used for the customer-avatar chip only */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
