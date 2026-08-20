@@ -72,7 +72,6 @@ This application was developed as a hiring hackathon submission, implementing:
 A `.env` file has been created at the root of the project. Make sure you insert your OpenRouter API Key before using the chat agent:
 
 ```env
-DATABASE_URL=postgresql://neondb_owner:npg_6pCoSGu9BEhv@ep-empty-breeze-aim6lbrq-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 OPENROUTER_API_KEY=<PASTE_YOUR_OPENROUTER_API_KEY_HERE>
 PORT=4000
 ```
